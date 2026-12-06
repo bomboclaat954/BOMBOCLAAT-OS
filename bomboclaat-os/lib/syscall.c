@@ -22,6 +22,17 @@
 #include <sys/utsname.h>
 typedef int pid_t;
 
+int sys_getpid()
+{
+    int res = 0;
+    asm volatile(
+        "syscall"
+        : "=a"(res)
+        : "a"(1)
+        : "memory");
+    return res;
+}
+
 int uname(struct utsname *_utsname)
 {
     int res = 0;

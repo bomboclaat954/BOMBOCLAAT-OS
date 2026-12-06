@@ -4,7 +4,7 @@
  */
 
 #ifndef MEMTOOLS_H
-#define MEMTOOLD_H
+#define MEMTOOLS_H
 
 #include <stdint.h>
 #include <stddef.h>

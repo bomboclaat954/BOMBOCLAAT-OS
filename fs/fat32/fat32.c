@@ -195,6 +195,8 @@ int64_t fat32_read(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_
         current_cluster = get_next_cluster(current_cluster);
     }
     kfree(sector_buf);
+
+    return 0;
 }
 
 int64_t fat32_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset)

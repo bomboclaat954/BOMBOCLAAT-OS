@@ -16,4 +16,4 @@ Sometimes error-causing fs that lives entirely in RAM, and everything that it st
 
 # fs/vfs
 
-That's the most genius idea in the IT I've ever heard about. Instead of calling fs-specific functions you just call the VFS and don't think what fs is it. My implementation is a bit sloppy and basically not perfect, but for now it just works.
+That's the most genius idea in the IT I've ever heard about. Instead of calling fs-specific functions you just call the VFS and don't think what fs is it. My implementation is a bit sloppy and basically not perfect, but for now it just works. UPDATE: it doesn't

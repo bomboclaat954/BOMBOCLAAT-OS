@@ -18,7 +18,11 @@ CFLAGS =-m64 \
         -mcmodel=kernel \
         -Iinclude \
         -march=x86-64 \
-        -g
+        -g \
+		-Wall \
+		-Wextra \
+		-Werror=return-type \
+		-Werror=implicit-function-declaration
 LDFLAGS = -nostdlib -T link.ld
 
 C_SOURCES   = $(shell find . -path "./iso" -prune -o -path "./include" -prune -o -name "*.c" -print)

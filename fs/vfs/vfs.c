@@ -15,28 +15,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-
-#include <fs/vfs.h>
-#include <fs/tmpfs.h>
-#include <fs/devfs.h>
+// Kod spierdolony przez profesjonalistę
 #include <bomboclaat/globals.h>
+#include <bomboclaat/kprintf.h>
 #include <bomboclaat/panic.h>
+#include <errno.h>
+#include <fs/devfs.h>
+#include <fs/tmpfs.h>
+#include <fs/vfs.h>
+#include <lib/string.h>
 #include <memory/kmalloc.h>
 #include <memory/memtools.h>
-#include <bomboclaat/kprintf.h>
 #include <tasks/tasks.h>
-#include <lib/string.h>
-#include <errno.h>
 
 vfs_dentry_t *vfs_root_dentry;
 vfs_inode_t *root_inode;
 filesystem_t *registered_filesystems;
 int next_id = 0;
 
-int vfs_new_id()
-{
-    return next_id++;
-}
+int vfs_new_id() { return next_id++; }
 
 int vfs_setup_inode(vfs_inode_t *inode)
 {
@@ -122,7 +119,10 @@ int vfs_open(char *path, int flags, uint64_t *size_buf, vfs_file_t **fd_table)
     if (fd == -1)
         return -1;
 
-    vfs_dentry_t *dentry = vfs_find(path);
+    vfs_dentry_t *dentry = NULL;
+    int rc = vfs_find(path, &dentry);
+    if (rc < 0)
+        return rc;
     if (!dentry || !dentry->inode)
         return -ENOENT;
     vfs_inode_t *inode = dentry->inode;
@@ -190,51 +190,103 @@ int parse_path(char *path, char *out_buf[])
     return n;
 }
 
-vfs_dentry_t *vfs_find(char *path)
+// This one was fucked up by Claude, not by me
+static vfs_dentry_t *vfs_dentry_child(vfs_dentry_t *parent, const char *name)
 {
-    if (path == NULL || path[0] != '/')
+    vfs_dentry_t *child;
+    list_for_each_entry(child, &parent->children, sibling)
     {
-        log(LOG_ERR, "Path has to start with \"/\" (root)");
-        return NULL;
+        if (strcmp(child->name, name) == 0)
+            return child;
     }
 
-    if (strcmp(path, "/") == 0)
-        return vfs_root_dentry;
-
-    vfs_inode_t *current_inode;
-    char *lookup_key;
-
-    if (strncmp(path, "/dev/", 5) == 0 && devfs_root_inode != NULL)
-    {
-        current_inode = devfs_root_inode;
-        lookup_key = path + 5;
-    }
-    else
-    {
-        current_inode = root_inode;
-        lookup_key = path;
-    }
-
-    if (!current_inode->ops || !current_inode->ops->lookup)
-    {
-        log(LOG_ERR, "Inode does not support lookup");
-        return NULL;
-    }
-
-    vfs_inode_t *found_inode = current_inode->ops->lookup(current_inode, lookup_key);
-    if (found_inode == NULL)
+    if (!parent->inode->ops || !parent->inode->ops->lookup)
         return NULL;
 
-    vfs_dentry_t *ret = kmalloc(sizeof(vfs_dentry_t));
-    if (!ret)
+    vfs_inode_t *inode = parent->inode->ops->lookup(parent->inode, name);
+    if (!inode)
         return NULL;
 
-    ret->inode = found_inode;
-    ret->mounted_inode = NULL;
-    ret->name = lookup_key;
-    ret->parent = NULL;
+    child = kmalloc(sizeof(vfs_dentry_t));
+    if (!child)
+        return NULL;
 
-    return ret;
+    size_t length = strlen(name);
+    if (length >= VFS_NAME_MAX)
+    {
+        kfree(child);
+        return NULL;
+    }
+    memcpy((uint8_t *)child->name, (uint8_t *)name, length + 1);
+    child->inode = inode;
+    child->parent = parent;
+    child->mounted = NULL;
+    INIT_LIST_HEAD(&child->children);
+    list_add_tail(&child->sibling, &parent->children);
+    return child;
+}
+
+int vfs_find(const char *path, vfs_dentry_t **result)
+{
+    if (!path || !result || path[0] != '/')
+        return -EINVAL;
+
+    vfs_dentry_t *current = vfs_root_dentry;
+    char name[VFS_NAME_MAX];
+    const char *cursor = path;
+
+    if (path[1] != '\0' && strlen(path) < VFS_NAME_MAX)
+    {
+        vfs_dentry_t *flat = vfs_dentry_child(current, path);
+        if (flat)
+        {
+            *result = flat;
+            return 0;
+        }
+    }
+
+    while (*cursor)
+    {
+        while (*cursor == '/')
+            cursor++;
+        if (!*cursor)
+            break;
+
+        size_t length = 0;
+        while (cursor[length] && cursor[length] != '/')
+            length++;
+        if (length >= VFS_NAME_MAX)
+            return -ENAMETOOLONG;
+
+        memcpy((uint8_t *)name, (uint8_t *)cursor, length);
+        name[length] = '\0';
+        cursor += length;
+
+        if (current->inode->mode != VFS_MODE_DIR)
+            return -ENOTDIR;
+
+        if (strcmp(name, ".") == 0)
+            continue;
+
+        if (strcmp(name, "..") == 0)
+        {
+            if (current->parent)
+                current = current->parent;
+            continue;
+        }
+
+        vfs_dentry_t *next = vfs_dentry_child(current, name);
+        if (!next)
+            return -ENOENT;
+
+        while (next->mounted)
+            next = next->mounted;
+
+        current = next;
+    }
+
+    *result = current;
+    return 0;
 }
 
 filesystem_t *vfs_find_fs(char *name)
@@ -249,7 +301,7 @@ filesystem_t *vfs_find_fs(char *name)
     return NULL;
 }
 
-int vfs_mount(void *dev, char *target, char *fs_type, void *flags)
+int vfs_mount(void *dev, char *target, char *fs_type, uint64_t flags)
 {
     filesystem_t *target_fs = vfs_find_fs(fs_type);
     if (!target_fs)
@@ -263,21 +315,24 @@ int vfs_mount(void *dev, char *target, char *fs_type, void *flags)
     {
         root_inode = target_inode;
         vfs_root_dentry = (vfs_dentry_t *)kmalloc(sizeof(vfs_dentry_t));
-        vfs_root_dentry->name = "/";
+        strncpy(vfs_root_dentry->name, "/", 1);
         vfs_root_dentry->inode = target_inode;
-        vfs_root_dentry->mounted_inode = NULL;
+        vfs_root_dentry->mounted = NULL;
         vfs_root_dentry->parent = vfs_root_dentry;
+        INIT_LIST_HEAD(&vfs_root_dentry->children);
+        INIT_LIST_HEAD(&vfs_root_dentry->sibling);
     }
     else
     {
-        vfs_dentry_t *target_dentry = vfs_find(target);
+        vfs_dentry_t *target_dentry;
+        vfs_find(target, &target_dentry);
         if (!target_dentry)
         {
             kfree(target_inode);
             return ESRMNT;
         }
 
-        target_dentry->mounted_inode = target_inode;
+        target_dentry->mounted = target_dentry;
     }
 
     return 0;
@@ -342,7 +397,10 @@ void vfs_init()
     if (!vfs_root_dentry)
         panic("VFS: kmalloc error", 0, 0);
 
-    vfs_root_dentry->name = "/";
+    strncpy(vfs_root_dentry->name, "/", 1);
     vfs_root_dentry->inode = root_inode;
+    vfs_root_dentry->mounted = NULL;
     vfs_root_dentry->parent = vfs_root_dentry;
+    INIT_LIST_HEAD(&vfs_root_dentry->children);
+    INIT_LIST_HEAD(&vfs_root_dentry->sibling);
 }

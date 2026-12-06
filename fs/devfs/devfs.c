@@ -66,7 +66,7 @@ void devfs_init()
     vfs_register_fs(&devfs);
 }
 
-struct vfs_inode *devfs_mount(struct device *dev, void *flags)
+struct vfs_inode *devfs_mount(struct device *dev, uint64_t flags)
 {
     vfs_inode_t *dev_inode = (vfs_inode_t *)kmalloc(sizeof(vfs_inode_t));
     struct vfs_inode_ops *ops = (struct vfs_inode_ops *)kmalloc(sizeof(struct vfs_inode_ops));
@@ -77,11 +77,12 @@ struct vfs_inode *devfs_mount(struct device *dev, void *flags)
     ops->mkfile = NULL;
     ops->mkdir = NULL;
 
-    dev_inode->id = 0;
+    dev_inode->id = vfs_new_id();
     dev_inode->mode = VFS_MODE_DEV;
     dev_inode->ops = ops;
     dev_inode->private_data = (void *)dev;
     dev_inode->size = 0;
+    dev_inode->flags = flags;
 
     return dev_inode;
 }
@@ -91,7 +92,7 @@ int devfs_register_device(struct device *dev)
     if (devfs_entry_count >= MAX_DEVFS_ENTRIES)
         return -1;
 
-    vfs_inode_t *dev_inode = devfs_mount(dev, NULL);
+    vfs_inode_t *dev_inode = devfs_mount(dev, 0);
     if (!dev_inode)
         return -1;
 

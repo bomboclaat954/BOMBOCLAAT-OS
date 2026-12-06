@@ -31,6 +31,7 @@
 #include <bomboclaat/initramfs.h>
 #include <bomboclaat/syscall.h>
 #include <bomboclaat/logo.h>
+#include <bomboclaat/tty.h>
 #include <drivers/io.h>
 #include <drivers/screen.h>
 #include <drivers/ata.h>
@@ -267,6 +268,7 @@ void kinit(void)
 
     keyboard_init();
     register_framebuffer();
+    tty_init();
 
     task_init();
 

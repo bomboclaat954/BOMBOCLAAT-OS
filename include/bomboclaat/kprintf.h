@@ -10,13 +10,13 @@
 extern "C"
 {
 #endif
-    enum log_type
+    typedef enum log_type
     {
         LOG_OK,
         LOG_ERR,
         LOG_INFO,
         LOG_DEBUG,
-    } typedef log_type;
+    } log_type;
 
     int kprintf(const char *fmt, ...);
     int sprintf(char *buf, const char *fmt, ...);

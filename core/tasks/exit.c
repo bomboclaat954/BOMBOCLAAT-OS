@@ -19,8 +19,6 @@
 #include <tasks/exit.h>
 #include <tasks/tasks.h>
 #include <bomboclaat/types.h>
-#include <bomboclaat/kprintf.h>
-#include <memory/pmm.h>
 #include <errno.h>
 
 int exit(int status)

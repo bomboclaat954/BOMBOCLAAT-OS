@@ -10,10 +10,10 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-struct list_head
+typedef struct list_head
 {
     struct list_head *next, *prev;
-} typedef list_head_t;
+} list_head_t;
 
 typedef int pid_t;
 typedef int sig_t;

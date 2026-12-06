@@ -13,3 +13,4 @@ bomboclaat-os/test.c
 bomboclaat-os/root/bin/
 cscope.out
 *.py
+compile_commands.json

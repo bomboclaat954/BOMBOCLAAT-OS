@@ -15,18 +15,18 @@ struct dev_ops
     int64_t (*write)(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
 };
 
-struct device
+typedef struct device
 {
     char *name;
     struct dev_ops *ops;
     stack_t data_stack;
     uint64_t data_stack_size;
-} __attribute__((packed)) typedef dev_t;
+} __attribute__((packed)) dev_t;
 
 extern vfs_inode_t *devfs_root_inode;
 
 void devfs_init();
-struct vfs_inode *devfs_mount(struct device *dev, void *flags);
+struct vfs_inode *devfs_mount(struct device *dev, uint64_t flags);
 int devfs_register_device(struct device *dev);
 
 #endif

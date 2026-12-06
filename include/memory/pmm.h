@@ -11,11 +11,11 @@
 
 #define PAGE_SIZE 4096
 
-struct ram // a lil bit useless but works
+typedef struct ram // a lil bit useless but works
 {
     uint64_t total;
     uint64_t usable;
-} typedef ram_t;
+} ram_t;
 
 uintptr_t get_total_frames();
 uintptr_t get_free_frames();

@@ -28,6 +28,8 @@
 #include <bomboclaat/kprintf.h>
 #include <bomboclaat/elf64.h>
 #include <bomboclaat/globals.h>
+#include <fs/vfs.h>
+#include <fs/tmpfs.h>
 #include <errno.h>
 
 #define EXEC_MAX_ARGS 32
@@ -398,6 +400,12 @@ int execve(struct execve_args args)
     task_set_name(t, ka->path);
     task_setup_user_context(t, &img);
     kfree(ka);
+
+    char proc_path[8];
+    sprintf(proc_path, "%d", t->pid);
+    t->procdata = tmpfs_mkdir(procdir, proc_path);
+    if (!t->procdata)
+        log(LOG_ERR, "PID %d: failed to create %s", t->pid, proc_path);
 
     task_fpu_init(t);
     task_fpu_load(t);

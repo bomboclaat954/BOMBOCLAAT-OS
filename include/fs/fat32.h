@@ -17,7 +17,7 @@
 #include <stdint.h>
 #include <fs/vfs.h>
 
-struct fat32_entry
+typedef struct fat32_entry
 {
     char name[11];
     uint8_t attr;
@@ -31,7 +31,7 @@ struct fat32_entry
     uint16_t wrt_date;
     uint16_t cluster_lo;
     uint32_t size;
-} __attribute__((packed)) typedef fat32_entry_t;
+} __attribute__((packed)) fat32_entry_t;
 
 extern struct vfs_inode_ops fat32_inode_ops;
 

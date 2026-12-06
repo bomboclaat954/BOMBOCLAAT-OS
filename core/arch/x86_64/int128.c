@@ -45,6 +45,7 @@ uint64_t int128_handler(context_t *r)
     {
     case 1: // printf
     {
+        // TODO: write to /dev/tty and remove this
         char *txt_ptr = (char *)r->rdi;
         uint32_t len = (uint32_t)r->rsi;
         if (len > 4096)

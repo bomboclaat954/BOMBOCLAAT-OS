@@ -29,10 +29,9 @@ extern "C"
     void to_upper_case(char *str);
     char *join(char *str1, char *str2, int n);
     int is_number(char *x);
-    void *clear_str(char *str);
+    void clear_str(char *str);
     int input_key();
     void input(char *buf, uint32_t max_len);
-    void *input_passwd(char *buf, int len);
     char *strchr(const char *s, int c);
     int index(char *str, char x);
     void delete_char(char *str, int index);

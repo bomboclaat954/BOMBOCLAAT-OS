@@ -44,9 +44,12 @@ filesystem_t tmpfs = {
     .next = NULL,
 };
 
-struct vfs_inode *tmpfs_mount(struct device *dev, void *flags)
+struct vfs_inode *tmpfs_mount(struct device *dev, uint64_t flags)
 {
     // TODO: write this and don't get crazy
+    // 21.10.2026 update: I still didn't write it XD
+
+    return NULL;
 }
 
 tmpfs_file_t *tmpfs_find_file(tmpfs_dir_t *parent, char *name)
@@ -208,6 +211,8 @@ int tmpfs_deldir(tmpfs_dir_t *dir)
     if (!dir)
         return -1;
 
+    list_del(&dir->files);
+    list_del(&dir->subdirs);
     kfree(dir);
     return 0;
 }

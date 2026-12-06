@@ -287,7 +287,7 @@ void reverse(char *str, int length)
 
 char *join(char *str1, char *str2, int n)
 {
-    char *output_str = kmalloc(strlen(str1) + strlen(str2));
+    char *output_str = kmalloc(strlen(str1) + strlen(str2) + 2);
     int len1 = strlen(str1);
     int len2 = strlen(str2);
     for (int i = 0; i < len1; i++)
@@ -312,9 +312,11 @@ int is_number(char *x)
         else
             return 0;
     }
+
+    return 0;
 }
 
-void *clear_str(char *str)
+void clear_str(char *str)
 {
     int len = strlen(str);
     for (int i = 0; i < len; i++)
@@ -384,56 +386,6 @@ void input(char *buf, uint32_t max_len)
         asm volatile("pause");
     }
     asm volatile("sti");
-}
-
-void *input_passwd(char *buf, int len)
-{
-    int buf_idx = 0;
-
-    while (1)
-    {
-        if (inb(0x64) & 1)
-        {
-            unsigned char scancode = inb(0x60);
-            if (!(scancode & 0x80))
-            {
-                if (scancode == 0x2A || scancode == 0x36)
-                    shift_pressed = 1;
-                else if (scancode == 0x3A)
-                    caps_lock = !caps_lock;
-                else
-                {
-                    char c = get_ascii(scancode);
-                    if (c == '\n')
-                    {
-                        buf[buf_idx] = '\0';
-                        buf_idx = 0;
-                        putc('\n');
-                        break;
-                    }
-                    else if (c == '\b')
-                    {
-                        if (buf_idx > 0)
-                        {
-                            buf_idx--;
-                            putc('\b');
-                        }
-                    }
-                    else if (c > 0 && buf_idx < 127 && buf_idx < len)
-                    {
-                        buf[buf_idx++] = c;
-                        putc('*');
-                    }
-                }
-            }
-            else
-            {
-                unsigned char released_code = scancode & 0x7F;
-                if (released_code == 0x2A || released_code == 0x36)
-                    shift_pressed = 0;
-            }
-        }
-    }
 }
 
 char *strchr(const char *s, int c)

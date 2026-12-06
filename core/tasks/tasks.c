@@ -15,7 +15,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-
 #include <tasks/tasks.h>
 #include <tasks/exec.h>
 #include <memory/memtools.h>
@@ -27,6 +26,8 @@
 #include <bomboclaat/panic.h>
 #include <bomboclaat/globals.h>
 #include <lib/string.h>
+#include <fs/vfs.h>
+#include <fs/tmpfs.h>
 #include <errno.h>
 
 extern vmm_table_t *kernel_pml4_virt;
@@ -44,11 +45,23 @@ static uint8_t fpu_default_image[512] __attribute__((aligned(16)));
 static uintptr_t sigtramp_phys = 0;
 
 static const uint8_t sigtramp_code[] = {
-    0xBF, 0x82, 0x00, 0x00, 0x00,
-    0xB8, 0x05, 0x00, 0x00, 0x00,
-    0x0F, 0x05,
-    0xEB, 0xFE,
+    0xBF,
+    0x82,
+    0x00,
+    0x00,
+    0x00,
+    0xB8,
+    0x05,
+    0x00,
+    0x00,
+    0x00,
+    0x0F,
+    0x05,
+    0xEB,
+    0xFE,
 };
+
+vfs_inode_t *procdir;
 
 void *task_fpu_area(task_t *t)
 {
@@ -224,6 +237,8 @@ task_t *task_alloc(void)
 
 void task_init(void)
 {
+    procdir = tmpfs_mkdir(tmpfs_root_inode, "proc");
+
     memset(fpu_default_image, 0, sizeof(fpu_default_image));
     *(uint16_t *)(fpu_default_image + 0) = 0x037F;
     *(uint32_t *)(fpu_default_image + 24) = 0x1F80;
@@ -477,6 +492,9 @@ void task_terminate(task_t *t, int code)
     t->exit_code = code;
     t->state = TASK_ZOMBIE;
     t->pending_signal = 0;
+    if (t->procdata)
+        if (tmpfs_delete(t->procdata) != 0)
+            log(LOG_ERR, "TMPFS: failed to delete /proc/%d", t->pid);
 
     for (int i = 0; i < MAX_FILES_PER_TASK; i++)
     {
@@ -594,3 +612,5 @@ uint64_t task_sbrk(task_t *t, int64_t increment)
     t->mm.brk = new_brk;
     return old_brk;
 }
+
+// 615 linijek tylko po to żeby się zesrało przy pierwszej okazji, zajebisty kurwa pomysł

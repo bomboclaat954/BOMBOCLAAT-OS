@@ -13,14 +13,14 @@ typedef struct vmm_table
     pt_entry_t entries[512];
 } __attribute__((aligned(4096))) vmm_table_t;
 
-struct mm_struct
+typedef struct mm_struct
 {
     uintptr_t code_start, code_end;
     uintptr_t data_start, data_end;
     uintptr_t brk_start, brk;
     uintptr_t stack_start;
     uintptr_t stack_limit;
-} typedef mm_t;
+} mm_t;
 
 #define PROGRAM_START 0x400000
 #define VMM_PRESENT (1ULL << 0)

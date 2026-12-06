@@ -50,7 +50,7 @@ typedef enum
         * children: list of processes that were created by a process by fork()
         * siblings: processes created by the same parent
 */
-struct task
+typedef struct task
 {
     pid_t pid;
     struct task *parent;
@@ -67,12 +67,15 @@ struct task
     struct task *next;
     vfs_file_t *fd_table[MAX_FILES_PER_TASK];
     vfs_inode_t *current_dir;
+    vfs_inode_t *procdata;
     sig_t pending_signal;
     uint64_t sigterm_handler_rip;
     int exit_code;
     uint64_t cpu_time;
     uint8_t fpu_raw[528];
-} typedef task_t;
+} task_t;
+
+extern vfs_inode_t *procdir;
 
 void task_init(void);
 task_t *find_by_pid(int pid);

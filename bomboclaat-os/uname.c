@@ -28,10 +28,9 @@ int main(int argc, char **argv)
     if (uname(&name) != 0)
         return 1;
 
-    printf("%s %s %s %s %s\n", name.sysname, name.release, name.version, name.nodename, name.machine);
+    //printf("%s %s %s %s %s\n", name.sysname, name.release, name.version, name.nodename, name.machine);
 
-    //! WARNING: THIS SHIT BELOW CAUSES SOME STUPID ERRORS, DON'T USE IT
-    /*if (argc < 2)
+    if (argc < 2)
     {
         printf("%s\n", name.sysname);
         return 0;
@@ -50,7 +49,7 @@ int main(int argc, char **argv)
             printf("%s\n", name.version);
         else if (contains(argv[1], 'a'))
             printf("%s %s %s %s %s\n", name.sysname, name.release, name.version, name.nodename, name.machine);
-    }*/
+    }
 
     return 0;
 }

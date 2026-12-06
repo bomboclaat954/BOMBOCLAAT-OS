@@ -102,14 +102,11 @@ int main()
         int pid = sys_fork();
         if (pid == 0)
         {
-            status = sys_execve(path, argv);
-            printf("Process returned status %d\n", status);
-            sys_exit(1);
+            sys_execve(path, argv);
+            sys_exit(0);
         }
-
-        status = sys_waitpid(pid);
-        if (status != 0)
-            printf("Process returned status %d\n", status);
+        else
+            status = sys_waitpid(pid);
     }
     return 0;
 }

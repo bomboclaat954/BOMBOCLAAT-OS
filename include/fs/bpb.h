@@ -4,7 +4,7 @@
  */
 
 #ifndef BPB_H
-#define BPB_h
+#define BPB_H
 #include <stdint.h>
 
 typedef struct

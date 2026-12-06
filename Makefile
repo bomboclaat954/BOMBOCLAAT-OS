@@ -20,7 +20,10 @@ CFLAGS =-m64 \
         -Iinclude \
         -march=x86-64 \
         -g \
-        -w
+        -Wall \
+		-Wextra \
+		-Werror=return-type \
+		-Werror=implicit-function-declaration
 LDFLAGS = -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 --gc-sections -T link.ld
 
 C_SOURCES = $(shell find . -path "./iso" -prune -o -path "./include" -prune -o -path "./bomboclaat-os" -prune -o -name "*.c" -print)
