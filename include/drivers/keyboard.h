@@ -5,12 +5,11 @@
 
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
-#include <stdint.h>
 #include <fs/vfs.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 #define ARROW_UP 0x48
@@ -18,13 +17,13 @@ extern "C"
 #define ARROW_LEFT 0x4B
 #define ARROW_RIGHT 0x4D
 
-    extern int shift_pressed;
-    extern int caps_lock;
+extern int shift_pressed;
+extern int caps_lock;
 
-    char get_ascii(unsigned char scancode);
-    void keyboard_init();
-    int64_t keyboard_read(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-    void keyboard_handler();
+char get_ascii(unsigned char scancode);
+void keyboard_init();
+int64_t keyboard_read(vfs_rw_args_t args);
+void keyboard_handler();
 
 #ifdef __cplusplus
 }

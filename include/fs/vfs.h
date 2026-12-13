@@ -6,8 +6,8 @@
 #ifndef VFS_H
 #define VFS_H
 
-#include <stdint.h>
 #include <bomboclaat/types.h>
+#include <stdint.h>
 #define VFS_MODE_DIR 0
 #define VFS_MODE_FILE 1
 #define VFS_MODE_DEV 2
@@ -16,36 +16,41 @@
 
 struct vfs_inode;
 struct device;
-struct vfs_inode_ops
-{
-    int64_t (*read)(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-    int64_t (*write)(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-    int64_t (*delete)(struct vfs_inode *inode);
+
+typedef struct vfs_rw_args {
+    struct vfs_inode *inode;
+    void *buffer;
+    uint64_t size;
+    uint64_t offset;
+} vfs_rw_args_t;
+
+struct vfs_inode_ops {
+    int64_t (*read)(vfs_rw_args_t args);
+    int64_t (*write)(vfs_rw_args_t args);
+    int64_t (*delete)(vfs_rw_args_t args);
     struct vfs_inode *(*lookup)(struct vfs_inode *parent, char *name);
     struct vfs_inode *(*mkfile)(struct vfs_inode *parent, char *name);
     struct vfs_inode *(*mkdir)(struct vfs_inode *parent, char *name);
 };
 
-typedef struct filesystem
-{
+typedef struct filesystem {
     char *name;
     struct vfs_inode *(*mount)(struct device *dev, uint64_t flags);
     struct filesystem *next;
 } filesystem_t;
 
-typedef struct vfs_inode
-{
+typedef struct vfs_inode {
     uint64_t id;
     uint64_t size;
     uint32_t mode;
     uint64_t flags;
     struct vfs_inode_ops *ops;
 
-    void *private_data; // you can save other structures here such as tmpfs_file_t
+    void *
+        private_data; // you can save other structures here such as tmpfs_file_t
 } vfs_inode_t;
 
-typedef struct vfs_dentry
-{
+typedef struct vfs_dentry {
     char name[VFS_NAME_MAX];
     vfs_inode_t *inode;
     struct vfs_dentry *parent;
@@ -54,15 +59,13 @@ typedef struct vfs_dentry
     list_head_t sibling;
 } vfs_dentry_t;
 
-typedef struct vfs_mount
-{
+typedef struct vfs_mount {
     struct vfs_dentry *mountpoint;
     struct vfs_inode *root_inode;
     struct vfs_mount *next;
 } vfs_mount_t;
 
-typedef struct vfs_file
-{
+typedef struct vfs_file {
     struct vfs_inode *inode;
     uint64_t offset;
     uint32_t flags;

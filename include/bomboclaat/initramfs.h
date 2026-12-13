@@ -5,6 +5,7 @@
 
 #ifndef INITRAMFS_H
 #define INITRAMFS_H
+#include <stdint.h>
 
 struct cpio_header
 {

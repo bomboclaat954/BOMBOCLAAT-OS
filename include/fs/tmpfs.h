@@ -5,12 +5,11 @@
 
 #ifndef TMPFS_H
 #define TMPFS_H
-#include <stdint.h>
-#include <fs/vfs.h>
 #include <bomboclaat/types.h>
+#include <fs/vfs.h>
+#include <stdint.h>
 
-typedef struct tmpfs_dir
-{
+typedef struct tmpfs_dir {
     char *name;
     struct tmpfs_dir *parent_dir;
     list_head_t node;
@@ -20,8 +19,7 @@ typedef struct tmpfs_dir
     uint64_t size;
 } __attribute__((packed)) tmpfs_dir_t;
 
-typedef struct tmpfs_file
-{
+typedef struct tmpfs_file {
     char *name;
     tmpfs_dir_t *dir;
     list_head_t node;
@@ -36,10 +34,10 @@ extern vfs_inode_t *tmpfs_root_inode;
 struct vfs_inode *tmpfs_mount(struct device *dev, uint64_t flags);
 vfs_inode_t *tmpfs_lookup(vfs_inode_t *parent, char *name);
 vfs_inode_t *tmpfs_mkdir(struct vfs_inode *parent, char *name);
-int64_t tmpfs_read(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-int64_t tmpfs_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
+int64_t tmpfs_read(vfs_rw_args_t args);
+int64_t tmpfs_write(vfs_rw_args_t args);
 vfs_inode_t *tmpfs_mkfile(struct vfs_inode *parent, char *name);
-int64_t tmpfs_delete(vfs_inode_t *inode);
+int64_t tmpfs_delete(vfs_rw_args_t args);
 void tmpfs_init();
 
 #endif

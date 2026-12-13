@@ -14,11 +14,10 @@
 #define ATTR_ARCHIVE 0x20
 #define ATTR_LFN 0x0F
 
-#include <stdint.h>
 #include <fs/vfs.h>
+#include <stdint.h>
 
-typedef struct fat32_entry
-{
+typedef struct fat32_entry {
     char name[11];
     uint8_t attr;
     uint8_t nt_res;
@@ -36,8 +35,8 @@ typedef struct fat32_entry
 extern struct vfs_inode_ops fat32_inode_ops;
 
 vfs_inode_t *fat32_lookup(vfs_inode_t *parent, char *name);
-int64_t fat32_read(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-int64_t fat32_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
+int64_t fat32_read(vfs_rw_args_t args);
+int64_t fat32_write(vfs_rw_args_t args);
 struct vfs_inode *fat32_mkdir(struct vfs_inode *parent, char *name);
 struct vfs_inode *fat32_mkfile(struct vfs_inode *parent, char *name);
 void fat32_init();

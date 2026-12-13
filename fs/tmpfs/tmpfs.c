@@ -17,14 +17,14 @@
  */
 // When I was 9 I watched my first C++ lesson. I'm really starting to regret it.
 // ngl it's hard to write it sober
+#include <bomboclaat/kprintf.h>
+#include <bomboclaat/panic.h>
+#include <fs/devfs.h>
 #include <fs/tmpfs.h>
 #include <fs/vfs.h>
+#include <lib/string.h>
 #include <memory/kmalloc.h>
 #include <memory/memtools.h>
-#include <bomboclaat/panic.h>
-#include <bomboclaat/kprintf.h>
-#include <lib/string.h>
-#include <fs/devfs.h>
 
 tmpfs_dir_t *tmpfs_root;
 vfs_inode_t *tmpfs_root_inode;
@@ -44,44 +44,36 @@ filesystem_t tmpfs = {
     .next = NULL,
 };
 
-struct vfs_inode *tmpfs_mount(struct device *dev, uint64_t flags)
-{
+struct vfs_inode *tmpfs_mount(struct device *dev, uint64_t flags) {
     // TODO: write this and don't get crazy
     // 21.10.2026 update: I still didn't write it XD
 
     return NULL;
 }
 
-tmpfs_file_t *tmpfs_find_file(tmpfs_dir_t *parent, char *name)
-{
+tmpfs_file_t *tmpfs_find_file(tmpfs_dir_t *parent, char *name) {
     tmpfs_file_t *file;
-    list_for_each_entry(file, &parent->files, node)
-    {
+    list_for_each_entry(file, &parent->files, node) {
         if (strcmp(file->name, name) == 0)
             return file;
     }
     return NULL;
 }
 
-tmpfs_dir_t *tmpfs_find_subdir(tmpfs_dir_t *parent, char *name)
-{
+tmpfs_dir_t *tmpfs_find_subdir(tmpfs_dir_t *parent, char *name) {
     tmpfs_dir_t *child;
-    list_for_each_entry(child, &parent->subdirs, node)
-    {
+    list_for_each_entry(child, &parent->subdirs, node) {
         if (strcmp(child->name, name) == 0)
             return child;
     }
     return NULL;
 }
 
-vfs_inode_t *tmpfs_lookup(vfs_inode_t *parent, char *name)
-{
+vfs_inode_t *tmpfs_lookup(vfs_inode_t *parent, char *name) {
     tmpfs_dir_t *dir = (tmpfs_dir_t *)parent->private_data;
     tmpfs_file_t *file;
-    list_for_each_entry(file, &dir->files, node)
-    {
-        if (strcmp(file->name, name) == 0)
-        {
+    list_for_each_entry(file, &dir->files, node) {
+        if (strcmp(file->name, name) == 0) {
             vfs_inode_t *ret = (vfs_inode_t *)kmalloc(sizeof(vfs_inode_t));
             ret->id = vfs_new_id();
             ret->mode = 0;
@@ -95,8 +87,7 @@ vfs_inode_t *tmpfs_lookup(vfs_inode_t *parent, char *name)
     return NULL;
 }
 
-vfs_inode_t *tmpfs_mkdir(struct vfs_inode *parent, char *name)
-{
+vfs_inode_t *tmpfs_mkdir(struct vfs_inode *parent, char *name) {
     tmpfs_dir_t *parent_dir = (tmpfs_dir_t *)parent->private_data;
     if (!parent_dir)
         panic("TMPFS: parent has no private_data", 0, 0);
@@ -127,57 +118,52 @@ vfs_inode_t *tmpfs_mkdir(struct vfs_inode *parent, char *name)
     return new_inode;
 }
 
-int64_t tmpfs_read(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset)
-{
-    tmpfs_file_t *file = (tmpfs_file_t *)inode->private_data;
+int64_t tmpfs_read(vfs_rw_args_t args) {
+    tmpfs_file_t *file = (tmpfs_file_t *)args.inode->private_data;
     if (!file || !file->content)
         return -1;
 
-    if (offset >= file->size)
+    if (args.offset >= file->size)
         return 0;
 
-    uint64_t available = file->size - offset;
-    uint64_t to_read = (size < available) ? size : available;
+    uint64_t available = file->size - args.offset;
+    uint64_t to_read = (args.size < available) ? args.size : available;
 
-    memcpy((uint8_t *)buffer, file->content + offset, to_read);
+    memcpy((uint8_t *)args.buffer, file->content + args.offset, to_read);
     return to_read;
 }
 
-int64_t tmpfs_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset)
-{
-    tmpfs_file_t *file = (tmpfs_file_t *)inode->private_data;
+int64_t tmpfs_write(vfs_rw_args_t args) {
+    tmpfs_file_t *file = (tmpfs_file_t *)args.inode->private_data;
     if (!file || !file->content)
         return -1;
 
-    if (offset > file->size || size > file->size)
-        file->content = realloc(file->content, offset + size);
-    file->size = offset + size;
-    inode->size = file->size;
+    if (args.offset > file->size || args.size > file->size)
+        file->content = realloc(file->content, args.offset + args.size);
+    file->size = args.offset + args.size;
+    args.inode->size = file->size;
 
-    memcpy(file->content + offset, buffer, size);
+    memcpy(file->content + args.offset, args.buffer, args.size);
 
-    return size;
+    return args.size;
 }
-vfs_inode_t *tmpfs_mkfile(struct vfs_inode *parent, char *name)
-{
+vfs_inode_t *tmpfs_mkfile(struct vfs_inode *parent, char *name) {
     tmpfs_dir_t *dir = (tmpfs_dir_t *)parent->private_data;
-    if (!dir)
-    {
+    if (!dir) {
         log(LOG_ERR, "TMPFS: parent has no private_data");
         return NULL;
     }
 
     tmpfs_file_t *new_file = (tmpfs_file_t *)kmalloc(sizeof(tmpfs_file_t));
-    if (!new_file)
-    {
+    if (!new_file) {
         log(LOG_ERR, "TMPFS: kmalloc error");
         return NULL;
     }
 
-    // previous allocation of 1024 KB was absolutely stupid but I didn't have realloc() back then
+    // previous allocation of 1024 KB was absolutely stupid but I didn't have
+    // realloc() back then
     new_file->content = (uint8_t *)kmalloc(1);
-    if (!new_file->content)
-    {
+    if (!new_file->content) {
         log(LOG_ERR, "TMPFS: kmalloc error");
         return NULL;
     }
@@ -206,8 +192,7 @@ vfs_inode_t *tmpfs_mkfile(struct vfs_inode *parent, char *name)
     return new_inode;
 }
 
-int tmpfs_deldir(tmpfs_dir_t *dir)
-{
+int tmpfs_deldir(tmpfs_dir_t *dir) {
     if (!dir)
         return -1;
 
@@ -217,8 +202,7 @@ int tmpfs_deldir(tmpfs_dir_t *dir)
     return 0;
 }
 
-int tmpfs_delfile(tmpfs_file_t *file)
-{
+int tmpfs_delfile(tmpfs_file_t *file) {
     if (!file)
         return -1;
 
@@ -226,18 +210,16 @@ int tmpfs_delfile(tmpfs_file_t *file)
     return 0;
 }
 
-int64_t tmpfs_delete(vfs_inode_t *inode)
-{
-    if (!inode)
+int64_t tmpfs_delete(vfs_rw_args_t args) {
+    if (!args.inode)
         return -1;
-    if (inode->mode = VFS_MODE_DIR)
-        return tmpfs_deldir((tmpfs_dir_t *)inode->private_data);
-    else if (inode->mode = VFS_MODE_FILE)
-        return tmpfs_delfile((tmpfs_file_t *)inode->private_data);
+    if (args.inode->mode = VFS_MODE_DIR)
+        return tmpfs_deldir((tmpfs_dir_t *)args.inode->private_data);
+    else if (args.inode->mode = VFS_MODE_FILE)
+        return tmpfs_delfile((tmpfs_file_t *)args.inode->private_data);
 }
 
-void tmpfs_init()
-{
+void tmpfs_init() {
     tmpfs_root = (tmpfs_dir_t *)kmalloc(sizeof(tmpfs_dir_t));
     memset(tmpfs_root, 0, sizeof(tmpfs_dir_t));
     tmpfs_root->size = 0;

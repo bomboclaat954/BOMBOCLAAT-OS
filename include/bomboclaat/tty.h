@@ -4,12 +4,12 @@
  */
 #ifndef TTY_H
 #define TTY_H
-#include <stdint.h>
 #include <fs/vfs.h>
+#include <stdint.h>
 
 extern vfs_inode_t *tty_inode;
 
-int64_t tty_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
+int64_t tty_write(vfs_rw_args_t args);
 int tty_init();
 
 #endif

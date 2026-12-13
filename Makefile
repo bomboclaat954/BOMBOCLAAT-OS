@@ -61,10 +61,11 @@ limine_download:
 	    $(MAKE) -C limine-binary; \
 	fi
 
+#delete -D LOG_FULL if you don't wanna see logs on every kernel function call
 build/%.c.o: %.c
 	@mkdir -p "$(dir $@)"   
 	@echo "  CC   $<"
-	@gcc $(CFLAGS) -D BUILD_NUMBER=$(NEW_BUILD_NO) -D __ARCH_X86_64 -c $< -o $@ 
+	@gcc $(CFLAGS) -D BUILD_NUMBER=$(NEW_BUILD_NO) -D __ARCH_X86_64 -D LOG_FULL -c $< -o $@ 
 
 build/%.cpp.o: %.cpp
 	@mkdir -p "$(dir $@)"   

@@ -7,6 +7,7 @@
  copied from other open source projects like Linux or FreeBSD...
  */
 #include <bomboclaat/globals.h>
+#include <stddef.h>
 #ifndef TYPES_H
 #define TYPES_H
 
@@ -18,7 +19,7 @@ typedef struct list_head
 typedef int pid_t;
 typedef int sig_t;
 
-#define offsetof(TYPE, MEMBER) ((size_t)&((TYPE *)0)->MEMBER)
+//#define offsetof(TYPE, MEMBER) ((size_t)&((TYPE *)0)->MEMBER)
 
 #define container_of(ptr, type, member) ({                      \
     const typeof( ((type *)0)->member ) *__mptr = (ptr);    \

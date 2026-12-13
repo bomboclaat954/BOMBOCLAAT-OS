@@ -5,18 +5,16 @@
 
 #ifndef DEVFS_H
 #define DEVFS_H
-#include <stdint.h>
-#include <memory/stack.h>
 #include <fs/vfs.h>
+#include <memory/stack.h>
+#include <stdint.h>
 
-struct dev_ops
-{
-    int64_t (*read)(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
-    int64_t (*write)(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset);
+struct dev_ops {
+    int64_t (*read)(vfs_rw_args_t args);
+    int64_t (*write)(vfs_rw_args_t args);
 };
 
-typedef struct device
-{
+typedef struct device {
     char *name;
     struct dev_ops *ops;
     stack_t data_stack;

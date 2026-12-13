@@ -15,11 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-#include <fs/devfs.h>
-#include <fs/vfs.h>
-#include <bomboclaat/types.h>
 #include <bomboclaat/kprintf.h>
 #include <bomboclaat/tty.h>
+#include <bomboclaat/types.h>
+#include <fs/devfs.h>
+#include <fs/vfs.h>
 #include <memory/stack.h>
 
 #define TTY_BUF_MAX 8192
@@ -30,17 +30,15 @@ struct dev_ops tty_ops = {
 };
 dev_t tty;
 
-int64_t tty_write(struct vfs_inode *inode, void *buffer, uint64_t size, uint64_t offset)
-{
-    if (!buffer)
+int64_t tty_write(vfs_rw_args_t args) {
+    if (!args.buffer)
         return -1;
 
-    kprintf((char *)buffer);
+    kprintf((char *)args.buffer);
     return 0;
 }
 
-int tty_init()
-{
+int tty_init() {
     tty.data_stack_size = 0;
     tty.name = "tty";
     tty.ops = &tty_ops;
